@@ -1,23 +1,14 @@
-# Rust build artifacts
-target/
-**/target/
-*.pdb
-**/*.pdb
+# Root level - ignore the sub-project build artifacts
+devsecops-triage-pipeline/target/
+devsecops-triage-pipeline/output/
 
-# Output directory
-output/
-test_export_*/
+# Root build artifacts
+target/
 
 # IDE
 .idea/
 .vscode/
-*.swp
-*.swo
-*~
 
 # OS
 .DS_Store
 Thumbs.db
-
-# Cargo.lock (optional, can be kept in version-controlled projects)
-# Cargo.lock

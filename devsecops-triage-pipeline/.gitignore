@@ -1,0 +1,20 @@
+# Rust build artifacts
+target/
+**/target/
+*.pdb
+**/*.pdb
+
+# Output directory
+output/
+test_export_*/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
