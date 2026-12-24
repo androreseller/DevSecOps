@@ -1,0 +1,8 @@
+[package]
+name = "scanner-sim"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+vulnerability-models = { path = "../vulnerability-models" }

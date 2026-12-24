@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    "vulnerability-models",
+    "scanner-sim",
+    "triage-engine",
+    "ci-pipeline",
+    "exporter",
+    "devsecops-app",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["DevSecOps Simulator"]

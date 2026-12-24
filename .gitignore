@@ -1,0 +1,23 @@
+# Rust build artifacts
+target/
+**/target/
+*.pdb
+**/*.pdb
+
+# Output directory
+output/
+test_export_*/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cargo.lock (optional, can be kept in version-controlled projects)
+# Cargo.lock

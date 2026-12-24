@@ -1,0 +1,13 @@
+[package]
+name = "devsecops-app"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+vulnerability-models = { path = "../vulnerability-models" }
+scanner-sim = { path = "../scanner-sim" }
+triage-engine = { path = "../triage-engine" }
+ci-pipeline = { path = "../ci-pipeline" }
+exporter = { path = "../exporter" }
+serde_json = "1"
