@@ -1,0 +1,622 @@
+===============================================================
+  Security & Architecture Review - Full Report
+  Generated: 2026-12-26T02:15:25.164924400+00:00
+===============================================================
+
+--- PR Code Security Review
+  Status: ❌ FAIL
+  Total Checks: 18 | Passed: 12 | Failed: 6 | Warnings: 0
+  Findings: 8
+
+  1. [🔴 Critical] SQL Injection Detected
+     Category: SQL Injection
+     Description:
+Kode pada baris terdeteksi mengandung SQL Injection:
+query = "SELECT * FROM users WHERE id = " + user_id
+
+Pattern yang terdeteksi: (?i)select\s+.*\s+from\s+.*\+.+
+     Recommendation:
+Gunakan parameterized query/prepared statement. Jangan pernah concatenate user input ke dalam SQL query.
+
+  2. [🔴 Critical] Command Injection Detected
+     Category: Command Injection
+     Description:
+Kode mengandung command injection yang berisiko:
+result = os.system('find ' + directory + ' -name "*.log"')
+
+Pattern: (?i)os\.system\(
+     Recommendation:
+Gunakan whitelist untuk input command, hindari shell=True, gunakan subprocess.run() dengan list argument.
+
+  3. [🟠 High] Cross-Site Scripting (XSS) Detected
+     Category: XSS
+     Description:
+Potensi XSS pada kode berikut:
+element.innerHTML = user_input
+
+Pattern: (?i)\.innerHTML\s*=
+     Recommendation:
+Gunakan output encoding, Content Security Policy (CSP), dan hindari innerHTML dengan user input langsung.
+
+  4. [🔴 Critical] Hardcoded Secret Detected
+     Category: Hardcoded Secret
+     Description:
+Kredensial hardcoded dalam source code:
+db_password = 'SuperSecretDb123!@#'
+
+Pattern: (?i)password\s*=\s*[']?[^'\s;]+[']?
+     Recommendation:
+Pindahkan secret ke environment variables, HashiCorp Vault, atau AWS Secrets Manager.
+
+  5. [🔴 Critical] Hardcoded Secret Detected
+     Category: Hardcoded Secret
+     Description:
+Kredensial hardcoded dalam source code:
+api_key = 'sk-proj-abc123def456ghi789jkl012mno345pqr678stu901vwx'
+
+Pattern: (?i)api_key\s*=\s*[']?[^'\s;]+[']?
+     Recommendation:
+Pindahkan secret ke environment variables, HashiCorp Vault, atau AWS Secrets Manager.
+
+  6. [🔴 Critical] Hardcoded Secret Detected
+     Category: Hardcoded Secret
+     Description:
+Kredensial hardcoded dalam source code:
+aws_access_key_id = 'AKIAEXAMPLE1234567890'
+
+Pattern: (?i)aws_access_key_id\s*=\s*[']?[^'\s;]+[']?
+     Recommendation:
+Pindahkan secret ke environment variables, HashiCorp Vault, atau AWS Secrets Manager.
+
+  7. [🟡 Medium] Weak Cryptography Detected
+     Category: Weak Crypto
+     Description:
+Algoritma kriptografi lemah terdeteksi:
+return hashlib.md5(password.encode()).hexdigest()
+
+Pattern: (?i)md5
+     Recommendation:
+Gunakan SHA-256/SHA-3, AES-256-GCM, atau bcrypt/argon2 untuk hashing password.
+
+  8. [🔴 Critical] Hardcoded Secret Detected
+     Category: Hardcoded Secret
+     Description:
+Kredensial hardcoded dalam source code:
+sql = "SELECT * FROM users WHERE username='%s' AND password='%s'" % (request.user, request.pass)
+
+Pattern: (?i)password\s*=\s*[']?[^'\s;]+[']?
+     Recommendation:
+Pindahkan secret ke environment variables, HashiCorp Vault, atau AWS Secrets Manager.
+
+--- Threat Modeling (STRIDE)
+  Status: ❌ FAIL
+  Total Checks: 21 | Passed: 0 | Failed: 16 | Warnings: 5
+  Findings: 21
+
+  1. [🟠 High] [Spoofing] Spoofing on API Gateway
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Komponen 'API Gateway' berada di trust boundary. Pelanggan bisa memalsukan identitas.
+Impact: Akses tidak sah ke sistem, impersonasi user/service
+     Recommendation:
+Mitigation: Implementasi mutual TLS, JWT validation, OAuth 2.0 dengan PKCE
+
+  2. [🟠 High] [Tampering] Tampering on API Gateway->Auth Service
+     Category: Threat: Tampering
+     Description:
+Threat: Tampering
+Description: Data 'auth_tokens' mengalir tanpa enkripsi dari API Gateway ke Auth Service
+Impact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit
+     Recommendation:
+Mitigation: Gunakan TLS 1.3 atau encrypted channel
+
+  3. [🟠 High] [Spoofing] No Auth on API Gateway->Auth Service
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Data flow API Gateway->Auth Service tidak memerlukan autentikasi
+Impact: Any party bisa mengirim data palsu ke endpoint
+     Recommendation:
+Mitigation: Implementasi API keys, mTLS, atau JWT validation
+
+  4. [🟠 High] [Tampering] Tampering on API Gateway->User Service
+     Category: Threat: Tampering
+     Description:
+Threat: Tampering
+Description: Data 'user_data' mengalir tanpa enkripsi dari API Gateway ke User Service
+Impact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit
+     Recommendation:
+Mitigation: Gunakan TLS 1.3 atau encrypted channel
+
+  5. [🟠 High] [Spoofing] No Auth on API Gateway->User Service
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Data flow API Gateway->User Service tidak memerlukan autentikasi
+Impact: Any party bisa mengirim data palsu ke endpoint
+     Recommendation:
+Mitigation: Implementasi API keys, mTLS, atau JWT validation
+
+  6. [🟡 Medium] [Denial of Service] DoS on API Gateway
+     Category: Threat: Denial of Service
+     Description:
+Threat: Denial of Service
+Description: Komponen API Gateway bisa menjadi target denial-of-service
+Impact: Service unavailable, revenue loss, SLA violation
+     Recommendation:
+Mitigation: Implement rate limiting, WAF, auto-scaling, circuit breaker
+
+  7. [🟠 High] [Spoofing] Spoofing on Auth Service
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Komponen 'Auth Service' berada di trust boundary. Pelanggan bisa memalsukan identitas.
+Impact: Akses tidak sah ke sistem, impersonasi user/service
+     Recommendation:
+Mitigation: Implementasi mutual TLS, JWT validation, OAuth 2.0 dengan PKCE
+
+  8. [🟠 High] [Tampering] Tampering on Auth Service->User Database
+     Category: Threat: Tampering
+     Description:
+Threat: Tampering
+Description: Data 'credentials' mengalir tanpa enkripsi dari Auth Service ke User Database
+Impact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit
+     Recommendation:
+Mitigation: Gunakan TLS 1.3 atau encrypted channel
+
+  9. [🟠 High] [Spoofing] No Auth on Auth Service->User Database
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Data flow Auth Service->User Database tidak memerlukan autentikasi
+Impact: Any party bisa mengirim data palsu ke endpoint
+     Recommendation:
+Mitigation: Implementasi API keys, mTLS, atau JWT validation
+
+  10. [🟡 Medium] [Repudiation] Repudiation on Auth Service
+     Category: Threat: Repudiation
+     Description:
+Threat: Repudiation
+Description: Komponen Auth Service mungkin tidak memiliki audit trail
+Impact: Actor bisa menyangkal aktivitas mereka tanpa jejak
+     Recommendation:
+Mitigation: Enable comprehensive audit logging, immutable logs, cryptographic signing
+
+  11. [🟠 High] [Spoofing] Spoofing on Payment Service
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Komponen 'Payment Service' berada di trust boundary. Pelanggan bisa memalsukan identitas.
+Impact: Akses tidak sah ke sistem, impersonasi user/service
+     Recommendation:
+Mitigation: Implementasi mutual TLS, JWT validation, OAuth 2.0 dengan PKCE
+
+  12. [🔴 Critical] [Information Disclosure] Info Disclosure on Payment Service
+     Category: Threat: Information Disclosure
+     Description:
+Threat: Information Disclosure
+Description: Storage 'unencrypted-ssd' menyimpan data tanpa enkripsi
+Impact: Data sensitif bisa dibaca oleh unauthorized party
+     Recommendation:
+Mitigation: Gunakan AES-256 encryption di rest, TLS 1.3 di transit
+
+  13. [🟠 High] [Tampering] Tampering on Payment Service->Payment Database
+     Category: Threat: Tampering
+     Description:
+Threat: Tampering
+Description: Data 'payment_data' mengalir tanpa enkripsi dari Payment Service ke Payment Database
+Impact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit
+     Recommendation:
+Mitigation: Gunakan TLS 1.3 atau encrypted channel
+
+  14. [🟠 High] [Spoofing] No Auth on Payment Service->Payment Database
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Data flow Payment Service->Payment Database tidak memerlukan autentikasi
+Impact: Any party bisa mengirim data palsu ke endpoint
+     Recommendation:
+Mitigation: Implementasi API keys, mTLS, atau JWT validation
+
+  15. [🟠 High] [Tampering] Tampering on Payment Service->External Payment Gateway
+     Category: Threat: Tampering
+     Description:
+Threat: Tampering
+Description: Data 'transaction_data' mengalir tanpa enkripsi dari Payment Service ke External Payment Gateway
+Impact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit
+     Recommendation:
+Mitigation: Gunakan TLS 1.3 atau encrypted channel
+
+  16. [🟡 Medium] [Repudiation] Repudiation on Payment Service
+     Category: Threat: Repudiation
+     Description:
+Threat: Repudiation
+Description: Komponen Payment Service mungkin tidak memiliki audit trail
+Impact: Actor bisa menyangkal aktivitas mereka tanpa jejak
+     Recommendation:
+Mitigation: Enable comprehensive audit logging, immutable logs, cryptographic signing
+
+  17. [🔴 Critical] [Information Disclosure] Info Disclosure on User Database
+     Category: Threat: Information Disclosure
+     Description:
+Threat: Information Disclosure
+Description: Storage 'unencrypted-ssd' menyimpan data tanpa enkripsi
+Impact: Data sensitif bisa dibaca oleh unauthorized party
+     Recommendation:
+Mitigation: Gunakan AES-256 encryption di rest, TLS 1.3 di transit
+
+  18. [🟠 High] [Information Disclosure] Interception: API Gateway -> Auth Service
+     Category: Threat: Information Disclosure
+     Description:
+Threat: Information Disclosure
+Description: Komunikasi antara API Gateway dan Auth Service tidak terenkripsi
+Impact: Data sensitif bisa di-sniff di network
+     Recommendation:
+Mitigation: Implement mutual TLS, encrypted channel
+
+  19. [🟡 Medium] [Spoofing] Unauthorized Access: API Gateway -> Auth Service
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Access dari API Gateway ke Auth Service tidak diautentikasi
+Impact: Any component bisa mengakses data secara tidak sah
+     Recommendation:
+Mitigation: Service mesh dengan mTLS, service account tokens
+
+  20. [🟠 High] [Information Disclosure] Interception: Auth Service -> User Database
+     Category: Threat: Information Disclosure
+     Description:
+Threat: Information Disclosure
+Description: Komunikasi antara Auth Service dan User Database tidak terenkripsi
+Impact: Data sensitif bisa di-sniff di network
+     Recommendation:
+Mitigation: Implement mutual TLS, encrypted channel
+
+  21. [🟡 Medium] [Spoofing] Unauthorized Access: Auth Service -> User Database
+     Category: Threat: Spoofing
+     Description:
+Threat: Spoofing
+Description: Access dari Auth Service ke User Database tidak diautentikasi
+Impact: Any component bisa mengakses data secara tidak sah
+     Recommendation:
+Mitigation: Service mesh dengan mTLS, service account tokens
+
+--- IAM Security Audit
+  Status: ❌ FAIL
+  Total Checks: 5 | Passed: 0 | Failed: 10 | Warnings: 7
+  Findings: 17
+
+  1. [🔴 Critical] MFA Not Enabled
+     Category: IAM Access Control
+     Description:
+Akun 'root' (ARN: arn:aws:iam::123456789012:user/root) tidak mengaktifkan MFA.
+
+Ini adalah persyaratan keamanan kritis sesuai CIS AWS Benchmark 1.4.
+     Recommendation:
+Aktifkan MFA pada akun ini. Untuk akun service, gunakan IAM role dengan MFA condition.
+
+  2. [🔴 Critical] MFA Not Enabled
+     Category: IAM Access Control
+     Description:
+Akun 'admin-john' (ARN: arn:aws:iam::123456789012:user/admin-john) tidak mengaktifkan MFA.
+
+Ini adalah persyaratan keamanan kritis sesuai CIS AWS Benchmark 1.4.
+     Recommendation:
+Aktifkan MFA pada akun ini. Untuk akun service, gunakan IAM role dengan MFA condition.
+
+  3. [🟠 High] Administrator Access Detected
+     Category: IAM Access Control
+     Description:
+Akun 'root' memiliki policy AdministratorAccess.
+
+Ini melanggar prinsip least privilege.
+     Recommendation:
+Gunakan custom policy dengan permission minimal yang diperlukan. Pisahkan permissions per-role.
+
+  4. [🟠 High] Wildcard Permissions
+     Category: IAM Access Control
+     Description:
+Policy 'AdministratorAccess' pada akun 'root' menggunakan wildcard.
+
+Wildcard grants unrestricted access.
+     Recommendation:
+Ganti wildcard dengan specific resource ARN dan action permissions.
+
+  5. [🟠 High] Administrator Access Detected
+     Category: IAM Access Control
+     Description:
+Akun 'admin-john' memiliki policy AdministratorAccess.
+
+Ini melanggar prinsip least privilege.
+     Recommendation:
+Gunakan custom policy dengan permission minimal yang diperlukan. Pisahkan permissions per-role.
+
+  6. [🟠 High] Wildcard Permissions
+     Category: IAM Access Control
+     Description:
+Policy 'AdministratorAccess' pada akun 'admin-john' menggunakan wildcard.
+
+Wildcard grants unrestricted access.
+     Recommendation:
+Ganti wildcard dengan specific resource ARN dan action permissions.
+
+  7. [🟠 High] Wildcard Permissions
+     Category: IAM Access Control
+     Description:
+Policy 'S3FullAccess' pada akun 'dev-alice' menggunakan wildcard.
+
+Wildcard grants unrestricted access.
+     Recommendation:
+Ganti wildcard dengan specific resource ARN dan action permissions.
+
+  8. [🟠 High] Wildcard Permissions
+     Category: IAM Access Control
+     Description:
+Policy 'IAMFullAccess' pada akun 'dev-alice' menggunakan wildcard.
+
+Wildcard grants unrestricted access.
+     Recommendation:
+Ganti wildcard dengan specific resource ARN dan action permissions.
+
+  9. [🟠 High] Wildcard Permissions
+     Category: IAM Access Control
+     Description:
+Policy 'IAMFullAccess' pada akun 'deploy-bot' menggunakan wildcard.
+
+Wildcard grants unrestricted access.
+     Recommendation:
+Ganti wildcard dengan specific resource ARN dan action permissions.
+
+  10. [🟡 Medium] Stale Access Credentials
+     Category: IAM Credential Management
+     Description:
+Kredensial akses akun 'root' sudah 365 hari sejak terakhir diputar.
+
+Batas maksimal rotasi: 90 hari.
+     Recommendation:
+Rotasi access key. Nonaktifkan key yang tidak digunakan > 90 hari.
+
+  11. [🟡 Medium] Stale Access Credentials
+     Category: IAM Credential Management
+     Description:
+Kredensial akses akun 'admin-john' sudah 200 hari sejak terakhir diputar.
+
+Batas maksimal rotasi: 90 hari.
+     Recommendation:
+Rotasi access key. Nonaktifkan key yang tidak digunakan > 90 hari.
+
+  12. [🟡 Medium] Stale Access Credentials
+     Category: IAM Credential Management
+     Description:
+Kredensial akses akun 'dev-alice' sudah 95 hari sejak terakhir diputar.
+
+Batas maksimal rotasi: 90 hari.
+     Recommendation:
+Rotasi access key. Nonaktifkan key yang tidak digunakan > 90 hari.
+
+  13. [🟡 Medium] Stale Access Credentials
+     Category: IAM Credential Management
+     Description:
+Kredensial akses akun 'deploy-bot' sudah 150 hari sejak terakhir diputar.
+
+Batas maksimal rotasi: 90 hari.
+     Recommendation:
+Rotasi access key. Nonaktifkan key yang tidak digunakan > 90 hari.
+
+  14. [🔴 Critical] Root Account With Active Credentials
+     Category: IAM Root Security
+     Description:
+Akun ROOT 'root' memiliki access key aktif.
+
+Root account seharusnya TIDAK memiliki access key - hanya gunakan via console dengan MFA.
+     Recommendation:
+Hapus access key dari root account. Gunakan IAM user/role untuk programmatic access.
+
+  15. [🟡 Medium] High-Risk Policy Detected
+     Category: IAM Permission Bloat
+     Description:
+Policy 'S3FullAccess' memberikan权限 high-risk: s3:*
+
+Permission ini bisa disalahgunakan.
+     Recommendation:
+Review dan scope permission. Gunakan AWS Access Analyzer untuk find unused permissions.
+
+  16. [🟡 Medium] High-Risk Policy Detected
+     Category: IAM Permission Bloat
+     Description:
+Policy 'AdministratorAccess' memberikan权限 high-risk: *.*
+
+Permission ini bisa disalahgunakan.
+     Recommendation:
+Review dan scope permission. Gunakan AWS Access Analyzer untuk find unused permissions.
+
+  17. [🟡 Medium] High-Risk Policy Detected
+     Category: IAM Permission Bloat
+     Description:
+Policy 'IAMFullAccess' memberikan权限 high-risk: iam:*
+
+Permission ini bisa disalahgunakan.
+     Recommendation:
+Review dan scope permission. Gunakan AWS Access Analyzer untuk find unused permissions.
+
+--- Network Policy Audit
+  Status: ❌ FAIL
+  Total Checks: 10 | Passed: 1 | Failed: 9 | Warnings: 3
+  Findings: 12
+
+  1. [🔴 Critical] Critical: Database/Management Port Open to Internet
+     Category: Network Security
+     Description:
+Rule sg-001 (SSH Access - OPEN TO INTERNET):
+  Protocol: tcp
+  Port: 22
+  Source: 0.0.0.0/0
+  Description: SSH Access - OPEN TO INTERNET
+
+Security group menerima traffic dari internet terbuka!.
+     Recommendation:
+Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.
+
+  2. [🔴 Critical] Critical: Database/Management Port Open to Internet
+     Category: Network Security
+     Description:
+Rule sg-002 (MySQL Access - OPEN TO INTERNET):
+  Protocol: tcp
+  Port: 3306
+  Source: 0.0.0.0/0
+  Description: MySQL Access - OPEN TO INTERNET
+
+Security group menerima traffic dari internet terbuka!.
+     Recommendation:
+Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.
+
+  3. [🔴 Critical] Critical: Database/Management Port Open to Internet
+     Category: Network Security
+     Description:
+Rule sg-003 (RDP Access - OPEN TO INTERNET):
+  Protocol: tcp
+  Port: 3389
+  Source: 0.0.0.0/0
+  Description: RDP Access - OPEN TO INTERNET
+
+Security group menerima traffic dari internet terbuka!.
+     Recommendation:
+Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.
+
+  4. [🟠 High] High: Security Group Open to Internet (0.0.0.0/0)
+     Category: Network Security
+     Description:
+Rule sg-004 (Allow All Traffic - CRITICAL):
+  Protocol: -1
+  Port: all
+  Source: 0.0.0.0/0
+  Description: Allow All Traffic - CRITICAL
+
+Security group menerima traffic dari internet terbuka!.
+     Recommendation:
+Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.
+
+  5. [🟡 Medium] Overly Broad Ingress CIDR
+     Category: Network Security
+     Description:
+Rule sg-007 (PostgreSQL from broad subnet):
+  Source CIDR: 10.0.0.0/8
+  Port: 5432
+
+CIDR terlalu broad. Minimum rule specificity.
+     Recommendation:
+Scope ke CIDR yang spesifik (minimal /24 untuk internal, /32 untuk single host).
+
+  6. [🟠 High] High: Security Group Open to Internet (0.0.0.0/0)
+     Category: Network Security
+     Description:
+Rule sg-008 (HTTP - unencrypted):
+  Protocol: http
+  Port: 80
+  Source: 0.0.0.0/0
+  Description: HTTP - unencrypted
+
+Security group menerima traffic dari internet terbuka!.
+     Recommendation:
+Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.
+
+  7. [🔴 Critical] Critical: Database/Management Port Open to Internet
+     Category: Network Security
+     Description:
+Rule sg-010 (Redis Open to Internet):
+  Protocol: tcp
+  Port: 6379
+  Source: 0.0.0.0/0
+  Description: Redis Open to Internet
+
+Security group menerima traffic dari internet terbuka!.
+     Recommendation:
+Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.
+
+  8. [🟡 Medium] Unrestricted Egress (Data Exfiltration Risk)
+     Category: Network Security
+     Description:
+Tidak ada pembatasan egress. Semua traffic outbound diizinkan.
+     Recommendation:
+Implementasi egress filtering. Gunakan VPC endpoints untuk AWS services, whitelist outbound destinations.
+
+  9. [🟡 Medium] Missing Default Deny Rule
+     Category: Network Security
+     Description:
+Tidak ada rule default deny. Semua traffic yang tidak cocok dengan allow rule akan diizinkan.
+     Recommendation:
+Tambahkan default deny rule di akhir: action=deny, source=0.0.0.0/0, destination=0.0.0.0/0
+
+  10. [🟠 High] Database Port Accessible from Broad Subnet
+     Category: Database Security
+     Description:
+Database port 5432 diakses dari subnet broad 10.0.0.0/8
+
+Database harus hanya bisa diakses dari app subnet yang spesifik.
+     Recommendation:
+Batasi akses database ke CIDR spesifik aplikasi. Gunakan security group references.
+
+  11. [🟠 High] Unencrypted protocol detected!
+     Category: Network Encryption
+     Description:
+Rule sg-008 menggunakan protokol 'http': Unencrypted protocol detected!
+
+Protocol ini mentransmisikan data dalam plaintext.
+     Recommendation:
+Gunakan HTTPS (TLS 1.3), SFTP/SCP, SSH, atau encrypted database connection (SSL/TLS).
+
+  12. [🔴 Critical] Security Group Allows All Traffic from Internet
+     Category: Network Security
+     Description:
+Rule sg-004:
+  Protocol: -1
+  Port: all
+  Source: 0.0.0.0/0
+  Action: allow
+
+ALL traffic from ALL sources is allowed!
+     Recommendation:
+INI CRITICAL! Batasi ke protokol, port, dan source yang diperlukan saja.
+
+--- Secrets Audit (Pre-commit Scan)
+  Status: ❌ FAIL
+  Total Checks: 38 | Passed: 35 | Failed: 3 | Warnings: 0
+  Findings: 3
+
+  1. [🔴 Critical] [Connection String] Connection String
+     Category: Secret: Connection String
+     Description:
+Connection string dengan kredensial terdeteksi
+File: src/config/database.py
+Baris: 6
+Konteks: DATABASE_URL = 'postgres://admin:secretpass@db.internal.company.com:5432/production'
+
+Detail: Gunakan environment variables untuk connection strings.
+     Recommendation:
+Gunakan secret manager untuk menyimpan credential ini.
+
+  2. [🔴 Critical] [AWS Key] AWS Access Key
+     Category: Secret: AWS Key
+     Description:
+AWS Access Key ID terdeteksi
+File: src/aws/credentials.json
+Baris: 2
+Konteks: "aws_access_key_id": "AKIAEXAMPLE1234567890",
+
+Detail: Gunakan IAM role atau AWS Secrets Manager.
+     Recommendation:
+Gunakan secret manager untuk menyimpan credential ini.
+
+  3. [🔴 Critical] [Private Key] Private Key
+     Category: Secret: Private Key
+     Description:
+Private key terdeteksi dalam source code
+File: deploy/ssh_key.pem
+Baris: 2
+Konteks: -----BEGIN RSA PRIVATE KEY-----
+
+Detail: Jangan pernah commit private key. Gunakan KMS.
+     Recommendation:
+Gunakan secret manager untuk menyimpan credential ini.
+

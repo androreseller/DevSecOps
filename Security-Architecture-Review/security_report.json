@@ -1,0 +1,742 @@
+{
+  "title": "Security & Architecture Review Report",
+  "timestamp": "2026-12-26T02:15:25.161469600+00:00",
+  "audits": [
+    {
+      "audit_type": "PR Code Security Review",
+      "timestamp": "2026-12-26T02:15:20.417300400+00:00",
+      "total_checks": 18,
+      "passed": 12,
+      "failed": 6,
+      "warnings": 0,
+      "findings": [
+        {
+          "id": "59f3d534-73ee-492e-b08e-e8f0f45d82ac",
+          "title": "SQL Injection Detected",
+          "severity": "critical",
+          "category": "SQL Injection",
+          "description": "Kode pada baris terdeteksi mengandung SQL Injection:\nquery = \"SELECT * FROM users WHERE id = \" + user_id\n\nPattern yang terdeteksi: (?i)select\\s+.*\\s+from\\s+.*\\+.+",
+          "recommendation": "Gunakan parameterized query/prepared statement. Jangan pernah concatenate user input ke dalam SQL query.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "9c29907b-d608-4a4f-a1c0-af39d185403b",
+          "title": "Command Injection Detected",
+          "severity": "critical",
+          "category": "Command Injection",
+          "description": "Kode mengandung command injection yang berisiko:\nresult = os.system('find ' + directory + ' -name \"*.log\"')\n\nPattern: (?i)os\\.system\\(",
+          "recommendation": "Gunakan whitelist untuk input command, hindari shell=True, gunakan subprocess.run() dengan list argument.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "af6b965a-86c4-4808-ac9a-242ad2af5a8f",
+          "title": "Cross-Site Scripting (XSS) Detected",
+          "severity": "high",
+          "category": "XSS",
+          "description": "Potensi XSS pada kode berikut:\nelement.innerHTML = user_input\n\nPattern: (?i)\\.innerHTML\\s*=",
+          "recommendation": "Gunakan output encoding, Content Security Policy (CSP), dan hindari innerHTML dengan user input langsung.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "5ba803e2-1a47-40e7-a77d-1136ec1c2de7",
+          "title": "Hardcoded Secret Detected",
+          "severity": "critical",
+          "category": "Hardcoded Secret",
+          "description": "Kredensial hardcoded dalam source code:\ndb_password = 'SuperSecretDb123!@#'\n\nPattern: (?i)password\\s*=\\s*[']?[^'\\s;]+[']?",
+          "recommendation": "Pindahkan secret ke environment variables, HashiCorp Vault, atau AWS Secrets Manager.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "33cad251-ea26-4bd8-b28a-3b4f75cd6540",
+          "title": "Hardcoded Secret Detected",
+          "severity": "critical",
+          "category": "Hardcoded Secret",
+          "description": "Kredensial hardcoded dalam source code:\napi_key = 'sk-proj-abc123def456ghi789jkl012mno345pqr678stu901vwx'\n\nPattern: (?i)api_key\\s*=\\s*[']?[^'\\s;]+[']?",
+          "recommendation": "Pindahkan secret ke environment variables, HashiCorp Vault, atau AWS Secrets Manager.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "77b377cf-11e2-459a-835d-3d26ca92eeea",
+          "title": "Hardcoded Secret Detected",
+          "severity": "critical",
+          "category": "Hardcoded Secret",
+          "description": "Kredensial hardcoded dalam source code:\naws_access_key_id = 'AKIAEXAMPLE1234567890'\n\nPattern: (?i)aws_access_key_id\\s*=\\s*[']?[^'\\s;]+[']?",
+          "recommendation": "Pindahkan secret ke environment variables, HashiCorp Vault, atau AWS Secrets Manager.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "c7cfc68a-5881-464d-8324-1bb0ecefccd2",
+          "title": "Weak Cryptography Detected",
+          "severity": "medium",
+          "category": "Weak Crypto",
+          "description": "Algoritma kriptografi lemah terdeteksi:\nreturn hashlib.md5(password.encode()).hexdigest()\n\nPattern: (?i)md5",
+          "recommendation": "Gunakan SHA-256/SHA-3, AES-256-GCM, atau bcrypt/argon2 untuk hashing password.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "e00b6c3d-b192-4423-a22e-038880e73740",
+          "title": "Hardcoded Secret Detected",
+          "severity": "critical",
+          "category": "Hardcoded Secret",
+          "description": "Kredensial hardcoded dalam source code:\nsql = \"SELECT * FROM users WHERE username='%s' AND password='%s'\" % (request.user, request.pass)\n\nPattern: (?i)password\\s*=\\s*[']?[^'\\s;]+[']?",
+          "recommendation": "Pindahkan secret ke environment variables, HashiCorp Vault, atau AWS Secrets Manager.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        }
+      ],
+      "overall_status": "Fail"
+    },
+    {
+      "audit_type": "Threat Modeling (STRIDE)",
+      "timestamp": "2026-12-26T02:15:20.417806700+00:00",
+      "total_checks": 21,
+      "passed": 0,
+      "failed": 16,
+      "warnings": 5,
+      "findings": [
+        {
+          "id": "810f10c5-4aca-445c-9cc1-d19a11ece401",
+          "title": "[Spoofing] Spoofing on API Gateway",
+          "severity": "high",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Komponen 'API Gateway' berada di trust boundary. Pelanggan bisa memalsukan identitas.\nImpact: Akses tidak sah ke sistem, impersonasi user/service",
+          "recommendation": "Mitigation: Implementasi mutual TLS, JWT validation, OAuth 2.0 dengan PKCE",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "9c7b1d48-b230-4a9a-8958-0e17f2ef8b6a",
+          "title": "[Tampering] Tampering on API Gateway->Auth Service",
+          "severity": "high",
+          "category": "Threat: Tampering",
+          "description": "Threat: Tampering\nDescription: Data 'auth_tokens' mengalir tanpa enkripsi dari API Gateway ke Auth Service\nImpact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit",
+          "recommendation": "Mitigation: Gunakan TLS 1.3 atau encrypted channel",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "3369db04-3c19-491b-944b-c3f4d04295f9",
+          "title": "[Spoofing] No Auth on API Gateway->Auth Service",
+          "severity": "high",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Data flow API Gateway->Auth Service tidak memerlukan autentikasi\nImpact: Any party bisa mengirim data palsu ke endpoint",
+          "recommendation": "Mitigation: Implementasi API keys, mTLS, atau JWT validation",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "987eef53-d452-485b-8d1b-fe48f5da4ca8",
+          "title": "[Tampering] Tampering on API Gateway->User Service",
+          "severity": "high",
+          "category": "Threat: Tampering",
+          "description": "Threat: Tampering\nDescription: Data 'user_data' mengalir tanpa enkripsi dari API Gateway ke User Service\nImpact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit",
+          "recommendation": "Mitigation: Gunakan TLS 1.3 atau encrypted channel",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "9245d55e-ba32-49e4-b19b-cc630b22320f",
+          "title": "[Spoofing] No Auth on API Gateway->User Service",
+          "severity": "high",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Data flow API Gateway->User Service tidak memerlukan autentikasi\nImpact: Any party bisa mengirim data palsu ke endpoint",
+          "recommendation": "Mitigation: Implementasi API keys, mTLS, atau JWT validation",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "896468c6-576f-451a-82e6-29fd30acba7b",
+          "title": "[Denial of Service] DoS on API Gateway",
+          "severity": "medium",
+          "category": "Threat: Denial of Service",
+          "description": "Threat: Denial of Service\nDescription: Komponen API Gateway bisa menjadi target denial-of-service\nImpact: Service unavailable, revenue loss, SLA violation",
+          "recommendation": "Mitigation: Implement rate limiting, WAF, auto-scaling, circuit breaker",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "5e00fbe9-f920-4af9-82e4-5ca266600448",
+          "title": "[Spoofing] Spoofing on Auth Service",
+          "severity": "high",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Komponen 'Auth Service' berada di trust boundary. Pelanggan bisa memalsukan identitas.\nImpact: Akses tidak sah ke sistem, impersonasi user/service",
+          "recommendation": "Mitigation: Implementasi mutual TLS, JWT validation, OAuth 2.0 dengan PKCE",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "c084207d-99b8-4346-a5be-2eb03d4bec26",
+          "title": "[Tampering] Tampering on Auth Service->User Database",
+          "severity": "high",
+          "category": "Threat: Tampering",
+          "description": "Threat: Tampering\nDescription: Data 'credentials' mengalir tanpa enkripsi dari Auth Service ke User Database\nImpact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit",
+          "recommendation": "Mitigation: Gunakan TLS 1.3 atau encrypted channel",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "ae3bb082-260a-4fac-8dbe-cf94cf476f86",
+          "title": "[Spoofing] No Auth on Auth Service->User Database",
+          "severity": "high",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Data flow Auth Service->User Database tidak memerlukan autentikasi\nImpact: Any party bisa mengirim data palsu ke endpoint",
+          "recommendation": "Mitigation: Implementasi API keys, mTLS, atau JWT validation",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "216f8cf5-d2e5-4ccf-8a65-eea5eee1ab60",
+          "title": "[Repudiation] Repudiation on Auth Service",
+          "severity": "medium",
+          "category": "Threat: Repudiation",
+          "description": "Threat: Repudiation\nDescription: Komponen Auth Service mungkin tidak memiliki audit trail\nImpact: Actor bisa menyangkal aktivitas mereka tanpa jejak",
+          "recommendation": "Mitigation: Enable comprehensive audit logging, immutable logs, cryptographic signing",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "0a369149-b312-45ab-9359-bbbaf89f1f8a",
+          "title": "[Spoofing] Spoofing on Payment Service",
+          "severity": "high",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Komponen 'Payment Service' berada di trust boundary. Pelanggan bisa memalsukan identitas.\nImpact: Akses tidak sah ke sistem, impersonasi user/service",
+          "recommendation": "Mitigation: Implementasi mutual TLS, JWT validation, OAuth 2.0 dengan PKCE",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "beaf4194-f804-40d2-93e7-c4b048c7f401",
+          "title": "[Information Disclosure] Info Disclosure on Payment Service",
+          "severity": "critical",
+          "category": "Threat: Information Disclosure",
+          "description": "Threat: Information Disclosure\nDescription: Storage 'unencrypted-ssd' menyimpan data tanpa enkripsi\nImpact: Data sensitif bisa dibaca oleh unauthorized party",
+          "recommendation": "Mitigation: Gunakan AES-256 encryption di rest, TLS 1.3 di transit",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "2972adff-3969-413e-ba5a-fa85b82a1992",
+          "title": "[Tampering] Tampering on Payment Service->Payment Database",
+          "severity": "high",
+          "category": "Threat: Tampering",
+          "description": "Threat: Tampering\nDescription: Data 'payment_data' mengalir tanpa enkripsi dari Payment Service ke Payment Database\nImpact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit",
+          "recommendation": "Mitigation: Gunakan TLS 1.3 atau encrypted channel",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "e1d1639b-ec7f-4b18-8f5c-bb6c5900444a",
+          "title": "[Spoofing] No Auth on Payment Service->Payment Database",
+          "severity": "high",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Data flow Payment Service->Payment Database tidak memerlukan autentikasi\nImpact: Any party bisa mengirim data palsu ke endpoint",
+          "recommendation": "Mitigation: Implementasi API keys, mTLS, atau JWT validation",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "f8326b03-6e07-4de6-9cb7-91ffdf389b3a",
+          "title": "[Tampering] Tampering on Payment Service->External Payment Gateway",
+          "severity": "high",
+          "category": "Threat: Tampering",
+          "description": "Threat: Tampering\nDescription: Data 'transaction_data' mengalir tanpa enkripsi dari Payment Service ke External Payment Gateway\nImpact: Data bisa diubah, disuntikkan, atau dimanipulasi di transit",
+          "recommendation": "Mitigation: Gunakan TLS 1.3 atau encrypted channel",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "ad1e75c0-e5f3-4ab8-88a3-0ddd77e7bdb6",
+          "title": "[Repudiation] Repudiation on Payment Service",
+          "severity": "medium",
+          "category": "Threat: Repudiation",
+          "description": "Threat: Repudiation\nDescription: Komponen Payment Service mungkin tidak memiliki audit trail\nImpact: Actor bisa menyangkal aktivitas mereka tanpa jejak",
+          "recommendation": "Mitigation: Enable comprehensive audit logging, immutable logs, cryptographic signing",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "6e17e905-7298-4df6-8146-98310337d15a",
+          "title": "[Information Disclosure] Info Disclosure on User Database",
+          "severity": "critical",
+          "category": "Threat: Information Disclosure",
+          "description": "Threat: Information Disclosure\nDescription: Storage 'unencrypted-ssd' menyimpan data tanpa enkripsi\nImpact: Data sensitif bisa dibaca oleh unauthorized party",
+          "recommendation": "Mitigation: Gunakan AES-256 encryption di rest, TLS 1.3 di transit",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "817dd34b-7c04-4875-a1cc-7648cca89992",
+          "title": "[Information Disclosure] Interception: API Gateway -> Auth Service",
+          "severity": "high",
+          "category": "Threat: Information Disclosure",
+          "description": "Threat: Information Disclosure\nDescription: Komunikasi antara API Gateway dan Auth Service tidak terenkripsi\nImpact: Data sensitif bisa di-sniff di network",
+          "recommendation": "Mitigation: Implement mutual TLS, encrypted channel",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "025269e0-698f-4e05-bd33-93f635ad86cc",
+          "title": "[Spoofing] Unauthorized Access: API Gateway -> Auth Service",
+          "severity": "medium",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Access dari API Gateway ke Auth Service tidak diautentikasi\nImpact: Any component bisa mengakses data secara tidak sah",
+          "recommendation": "Mitigation: Service mesh dengan mTLS, service account tokens",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "fbb4d0ac-4027-46f5-b623-977102ff8f99",
+          "title": "[Information Disclosure] Interception: Auth Service -> User Database",
+          "severity": "high",
+          "category": "Threat: Information Disclosure",
+          "description": "Threat: Information Disclosure\nDescription: Komunikasi antara Auth Service dan User Database tidak terenkripsi\nImpact: Data sensitif bisa di-sniff di network",
+          "recommendation": "Mitigation: Implement mutual TLS, encrypted channel",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "cc325a8b-d194-4058-9728-4e078623d2bc",
+          "title": "[Spoofing] Unauthorized Access: Auth Service -> User Database",
+          "severity": "medium",
+          "category": "Threat: Spoofing",
+          "description": "Threat: Spoofing\nDescription: Access dari Auth Service ke User Database tidak diautentikasi\nImpact: Any component bisa mengakses data secara tidak sah",
+          "recommendation": "Mitigation: Service mesh dengan mTLS, service account tokens",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        }
+      ],
+      "overall_status": "Fail"
+    },
+    {
+      "audit_type": "IAM Security Audit",
+      "timestamp": "2026-12-26T02:15:20.418306100+00:00",
+      "total_checks": 5,
+      "passed": 0,
+      "failed": 10,
+      "warnings": 7,
+      "findings": [
+        {
+          "id": "77352479-2c01-4f8c-92ea-ddca0e93e14b",
+          "title": "MFA Not Enabled",
+          "severity": "critical",
+          "category": "IAM Access Control",
+          "description": "Akun 'root' (ARN: arn:aws:iam::123456789012:user/root) tidak mengaktifkan MFA.\n\nIni adalah persyaratan keamanan kritis sesuai CIS AWS Benchmark 1.4.",
+          "recommendation": "Aktifkan MFA pada akun ini. Untuk akun service, gunakan IAM role dengan MFA condition.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "fd4c1124-6f4b-418e-b229-3ffefef9f5c5",
+          "title": "MFA Not Enabled",
+          "severity": "critical",
+          "category": "IAM Access Control",
+          "description": "Akun 'admin-john' (ARN: arn:aws:iam::123456789012:user/admin-john) tidak mengaktifkan MFA.\n\nIni adalah persyaratan keamanan kritis sesuai CIS AWS Benchmark 1.4.",
+          "recommendation": "Aktifkan MFA pada akun ini. Untuk akun service, gunakan IAM role dengan MFA condition.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "9f3909b4-9db1-42f9-b032-136fe6b70032",
+          "title": "Administrator Access Detected",
+          "severity": "high",
+          "category": "IAM Access Control",
+          "description": "Akun 'root' memiliki policy AdministratorAccess.\n\nIni melanggar prinsip least privilege.",
+          "recommendation": "Gunakan custom policy dengan permission minimal yang diperlukan. Pisahkan permissions per-role.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "85a9076d-a4d6-410f-abbb-76f30e6f1e30",
+          "title": "Wildcard Permissions",
+          "severity": "high",
+          "category": "IAM Access Control",
+          "description": "Policy 'AdministratorAccess' pada akun 'root' menggunakan wildcard.\n\nWildcard grants unrestricted access.",
+          "recommendation": "Ganti wildcard dengan specific resource ARN dan action permissions.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "b472c561-e3a8-4427-801f-0f38bcd1640a",
+          "title": "Administrator Access Detected",
+          "severity": "high",
+          "category": "IAM Access Control",
+          "description": "Akun 'admin-john' memiliki policy AdministratorAccess.\n\nIni melanggar prinsip least privilege.",
+          "recommendation": "Gunakan custom policy dengan permission minimal yang diperlukan. Pisahkan permissions per-role.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "d9522c0c-10b0-4854-a55b-a3a9d1bc00f7",
+          "title": "Wildcard Permissions",
+          "severity": "high",
+          "category": "IAM Access Control",
+          "description": "Policy 'AdministratorAccess' pada akun 'admin-john' menggunakan wildcard.\n\nWildcard grants unrestricted access.",
+          "recommendation": "Ganti wildcard dengan specific resource ARN dan action permissions.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "e61a03cd-7857-4ee5-8c6c-d85f6d16621e",
+          "title": "Wildcard Permissions",
+          "severity": "high",
+          "category": "IAM Access Control",
+          "description": "Policy 'S3FullAccess' pada akun 'dev-alice' menggunakan wildcard.\n\nWildcard grants unrestricted access.",
+          "recommendation": "Ganti wildcard dengan specific resource ARN dan action permissions.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "49fe819b-1954-45eb-8e54-c590c9931b8c",
+          "title": "Wildcard Permissions",
+          "severity": "high",
+          "category": "IAM Access Control",
+          "description": "Policy 'IAMFullAccess' pada akun 'dev-alice' menggunakan wildcard.\n\nWildcard grants unrestricted access.",
+          "recommendation": "Ganti wildcard dengan specific resource ARN dan action permissions.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "6e725209-c6c4-4bc0-b136-919fe293f28d",
+          "title": "Wildcard Permissions",
+          "severity": "high",
+          "category": "IAM Access Control",
+          "description": "Policy 'IAMFullAccess' pada akun 'deploy-bot' menggunakan wildcard.\n\nWildcard grants unrestricted access.",
+          "recommendation": "Ganti wildcard dengan specific resource ARN dan action permissions.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "a978b382-076e-49d6-afbe-0edbdb86d33b",
+          "title": "Stale Access Credentials",
+          "severity": "medium",
+          "category": "IAM Credential Management",
+          "description": "Kredensial akses akun 'root' sudah 365 hari sejak terakhir diputar.\n\nBatas maksimal rotasi: 90 hari.",
+          "recommendation": "Rotasi access key. Nonaktifkan key yang tidak digunakan > 90 hari.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "c2092bde-3a44-4da3-9d02-aae2e73e6ce8",
+          "title": "Stale Access Credentials",
+          "severity": "medium",
+          "category": "IAM Credential Management",
+          "description": "Kredensial akses akun 'admin-john' sudah 200 hari sejak terakhir diputar.\n\nBatas maksimal rotasi: 90 hari.",
+          "recommendation": "Rotasi access key. Nonaktifkan key yang tidak digunakan > 90 hari.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "d9412968-04df-428b-bfb2-c9ef6bf5850e",
+          "title": "Stale Access Credentials",
+          "severity": "medium",
+          "category": "IAM Credential Management",
+          "description": "Kredensial akses akun 'dev-alice' sudah 95 hari sejak terakhir diputar.\n\nBatas maksimal rotasi: 90 hari.",
+          "recommendation": "Rotasi access key. Nonaktifkan key yang tidak digunakan > 90 hari.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "589dd4dd-cdbc-4448-a74f-c32e6b508aa5",
+          "title": "Stale Access Credentials",
+          "severity": "medium",
+          "category": "IAM Credential Management",
+          "description": "Kredensial akses akun 'deploy-bot' sudah 150 hari sejak terakhir diputar.\n\nBatas maksimal rotasi: 90 hari.",
+          "recommendation": "Rotasi access key. Nonaktifkan key yang tidak digunakan > 90 hari.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "ff2098ba-ce4f-488c-95e8-8462095fe183",
+          "title": "Root Account With Active Credentials",
+          "severity": "critical",
+          "category": "IAM Root Security",
+          "description": "Akun ROOT 'root' memiliki access key aktif.\n\nRoot account seharusnya TIDAK memiliki access key - hanya gunakan via console dengan MFA.",
+          "recommendation": "Hapus access key dari root account. Gunakan IAM user/role untuk programmatic access.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "62c9b38f-98b3-40c1-9c6b-376c1bf90ba0",
+          "title": "High-Risk Policy Detected",
+          "severity": "medium",
+          "category": "IAM Permission Bloat",
+          "description": "Policy 'S3FullAccess' memberikan权限 high-risk: s3:*\n\nPermission ini bisa disalahgunakan.",
+          "recommendation": "Review dan scope permission. Gunakan AWS Access Analyzer untuk find unused permissions.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "5b8461a4-3572-4317-ae1a-09474c585c19",
+          "title": "High-Risk Policy Detected",
+          "severity": "medium",
+          "category": "IAM Permission Bloat",
+          "description": "Policy 'AdministratorAccess' memberikan权限 high-risk: *.*\n\nPermission ini bisa disalahgunakan.",
+          "recommendation": "Review dan scope permission. Gunakan AWS Access Analyzer untuk find unused permissions.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "c3cc7abb-b5e4-465c-bf07-55a8c012502c",
+          "title": "High-Risk Policy Detected",
+          "severity": "medium",
+          "category": "IAM Permission Bloat",
+          "description": "Policy 'IAMFullAccess' memberikan权限 high-risk: iam:*\n\nPermission ini bisa disalahgunakan.",
+          "recommendation": "Review dan scope permission. Gunakan AWS Access Analyzer untuk find unused permissions.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        }
+      ],
+      "overall_status": "Fail"
+    },
+    {
+      "audit_type": "Network Policy Audit",
+      "timestamp": "2026-12-26T02:15:20.418705+00:00",
+      "total_checks": 10,
+      "passed": 1,
+      "failed": 9,
+      "warnings": 3,
+      "findings": [
+        {
+          "id": "06ff8731-7a5f-45d4-9705-51ad83a1b29b",
+          "title": "Critical: Database/Management Port Open to Internet",
+          "severity": "critical",
+          "category": "Network Security",
+          "description": "Rule sg-001 (SSH Access - OPEN TO INTERNET):\n  Protocol: tcp\n  Port: 22\n  Source: 0.0.0.0/0\n  Description: SSH Access - OPEN TO INTERNET\n\nSecurity group menerima traffic dari internet terbuka!.",
+          "recommendation": "Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "13b9cb7d-2851-4661-a16a-20f354c8b479",
+          "title": "Critical: Database/Management Port Open to Internet",
+          "severity": "critical",
+          "category": "Network Security",
+          "description": "Rule sg-002 (MySQL Access - OPEN TO INTERNET):\n  Protocol: tcp\n  Port: 3306\n  Source: 0.0.0.0/0\n  Description: MySQL Access - OPEN TO INTERNET\n\nSecurity group menerima traffic dari internet terbuka!.",
+          "recommendation": "Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "0d9dc27a-a01b-44c5-97ee-0499a13a0160",
+          "title": "Critical: Database/Management Port Open to Internet",
+          "severity": "critical",
+          "category": "Network Security",
+          "description": "Rule sg-003 (RDP Access - OPEN TO INTERNET):\n  Protocol: tcp\n  Port: 3389\n  Source: 0.0.0.0/0\n  Description: RDP Access - OPEN TO INTERNET\n\nSecurity group menerima traffic dari internet terbuka!.",
+          "recommendation": "Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "9e93d4cd-3066-4ce5-be4f-dc51ff931a2d",
+          "title": "High: Security Group Open to Internet (0.0.0.0/0)",
+          "severity": "high",
+          "category": "Network Security",
+          "description": "Rule sg-004 (Allow All Traffic - CRITICAL):\n  Protocol: -1\n  Port: all\n  Source: 0.0.0.0/0\n  Description: Allow All Traffic - CRITICAL\n\nSecurity group menerima traffic dari internet terbuka!.",
+          "recommendation": "Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "f2dcb2b2-42d7-4301-b18a-fe2db75631b1",
+          "title": "Overly Broad Ingress CIDR",
+          "severity": "medium",
+          "category": "Network Security",
+          "description": "Rule sg-007 (PostgreSQL from broad subnet):\n  Source CIDR: 10.0.0.0/8\n  Port: 5432\n\nCIDR terlalu broad. Minimum rule specificity.",
+          "recommendation": "Scope ke CIDR yang spesifik (minimal /24 untuk internal, /32 untuk single host).",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "5244366b-73e9-4d6f-ab11-ad86f7fe5860",
+          "title": "High: Security Group Open to Internet (0.0.0.0/0)",
+          "severity": "high",
+          "category": "Network Security",
+          "description": "Rule sg-008 (HTTP - unencrypted):\n  Protocol: http\n  Port: 80\n  Source: 0.0.0.0/0\n  Description: HTTP - unencrypted\n\nSecurity group menerima traffic dari internet terbuka!.",
+          "recommendation": "Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "fa9dd6e7-6959-4049-ac66-bbf3a27ca74c",
+          "title": "Critical: Database/Management Port Open to Internet",
+          "severity": "critical",
+          "category": "Network Security",
+          "description": "Rule sg-010 (Redis Open to Internet):\n  Protocol: tcp\n  Port: 6379\n  Source: 0.0.0.0/0\n  Description: Redis Open to Internet\n\nSecurity group menerima traffic dari internet terbuka!.",
+          "recommendation": "Batasi source ke IP/CIDR spesifik. Gunakan VPC peering atau private link untuk akses internal.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "548ecdf1-86bb-42d8-b2de-1c97fb77560f",
+          "title": "Unrestricted Egress (Data Exfiltration Risk)",
+          "severity": "medium",
+          "category": "Network Security",
+          "description": "Tidak ada pembatasan egress. Semua traffic outbound diizinkan.",
+          "recommendation": "Implementasi egress filtering. Gunakan VPC endpoints untuk AWS services, whitelist outbound destinations.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "e15a67bd-eea8-4705-ae35-80da8ce72f62",
+          "title": "Missing Default Deny Rule",
+          "severity": "medium",
+          "category": "Network Security",
+          "description": "Tidak ada rule default deny. Semua traffic yang tidak cocok dengan allow rule akan diizinkan.",
+          "recommendation": "Tambahkan default deny rule di akhir: action=deny, source=0.0.0.0/0, destination=0.0.0.0/0",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "9898e4de-7bdd-4891-a48a-f4189d0cb7d2",
+          "title": "Database Port Accessible from Broad Subnet",
+          "severity": "high",
+          "category": "Database Security",
+          "description": "Database port 5432 diakses dari subnet broad 10.0.0.0/8\n\nDatabase harus hanya bisa diakses dari app subnet yang spesifik.",
+          "recommendation": "Batasi akses database ke CIDR spesifik aplikasi. Gunakan security group references.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "d2e96c39-35c8-4ea1-96ae-01d2f320687c",
+          "title": "Unencrypted protocol detected!",
+          "severity": "high",
+          "category": "Network Encryption",
+          "description": "Rule sg-008 menggunakan protokol 'http': Unencrypted protocol detected!\n\nProtocol ini mentransmisikan data dalam plaintext.",
+          "recommendation": "Gunakan HTTPS (TLS 1.3), SFTP/SCP, SSH, atau encrypted database connection (SSL/TLS).",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "fb4b6b34-6eb7-4411-9c8a-ba760dbb366e",
+          "title": "Security Group Allows All Traffic from Internet",
+          "severity": "critical",
+          "category": "Network Security",
+          "description": "Rule sg-004:\n  Protocol: -1\n  Port: all\n  Source: 0.0.0.0/0\n  Action: allow\n\nALL traffic from ALL sources is allowed!",
+          "recommendation": "INI CRITICAL! Batasi ke protokol, port, dan source yang diperlukan saja.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        }
+      ],
+      "overall_status": "Fail"
+    },
+    {
+      "audit_type": "Secrets Audit (Pre-commit Scan)",
+      "timestamp": "2026-12-26T02:15:25.161171200+00:00",
+      "total_checks": 38,
+      "passed": 35,
+      "failed": 3,
+      "warnings": 0,
+      "findings": [
+        {
+          "id": "71405a02-5fb3-44e3-92ab-d39f719383c0",
+          "title": "[Connection String] Connection String",
+          "severity": "critical",
+          "category": "Secret: Connection String",
+          "description": "Connection string dengan kredensial terdeteksi\nFile: src/config/database.py\nBaris: 6\nKonteks: DATABASE_URL = 'postgres://admin:secretpass@db.internal.company.com:5432/production'\n\nDetail: Gunakan environment variables untuk connection strings.",
+          "recommendation": "Gunakan secret manager untuk menyimpan credential ini.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "42983de7-4bf7-454e-8f25-68be4299368b",
+          "title": "[AWS Key] AWS Access Key",
+          "severity": "critical",
+          "category": "Secret: AWS Key",
+          "description": "AWS Access Key ID terdeteksi\nFile: src/aws/credentials.json\nBaris: 2\nKonteks: \"aws_access_key_id\": \"AKIAEXAMPLE1234567890\",\n\nDetail: Gunakan IAM role atau AWS Secrets Manager.",
+          "recommendation": "Gunakan secret manager untuk menyimpan credential ini.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        },
+        {
+          "id": "597c56ff-7048-47fe-ae2e-2d97c84476a4",
+          "title": "[Private Key] Private Key",
+          "severity": "critical",
+          "category": "Secret: Private Key",
+          "description": "Private key terdeteksi dalam source code\nFile: deploy/ssh_key.pem\nBaris: 2\nKonteks: -----BEGIN RSA PRIVATE KEY-----\n\nDetail: Jangan pernah commit private key. Gunakan KMS.",
+          "recommendation": "Gunakan secret manager untuk menyimpan credential ini.",
+          "status": "open",
+          "file_path": null,
+          "line_number": null
+        }
+      ],
+      "overall_status": "Fail"
+    }
+  ],
+  "summary": {
+    "total_findings": 61,
+    "critical": 19,
+    "high": 26,
+    "medium": 16,
+    "low": 0,
+    "info": 0,
+    "overall_security_score": 17.0,
+    "status": "Fail"
+  }
+}
