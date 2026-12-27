@@ -1,0 +1,31 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-security-context
+  annotations:
+    policies.kyverno.io/title: Require Security Context
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/category: CIS Kubernetes Benchmark
+    policies.kyverno.io/description: >-
+      All pods and workloads must define a securityContext with
+      runAsNonRoot: true to prevent running as root user.
+spec:
+  validationFailureAction: enforce
+  background: true
+  rules:
+    - name: require-run-as-non-root
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - DaemonSet
+                - StatefulSet
+      validate:
+        message: "securityContext with runAsNonRoot: true is required."
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  runAsNonRoot: true

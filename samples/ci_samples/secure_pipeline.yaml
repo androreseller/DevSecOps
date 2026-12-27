@@ -1,0 +1,73 @@
+# Secure CI/CD Pipeline
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  security-scan:
+    runs_on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@24cb90de07385b1a43a0f79e387e6e3e2a7c74cd
+        with:
+          persist-credentials: false
+
+      - name: Run OPA Policy Check
+        run: |
+          ./devsecops opa-check
+
+      - name: Run Kyverno Policy Check
+        run: |
+          ./devsecops kyverno-check
+
+      - name: Run Terraform Scan
+        run: |
+          ./devsecops tf-scan
+
+      - name: Run K8s Hardening Scan
+        run: |
+          ./devsecops k8s-scan
+
+      - name: Run CI/CD Guardrail Scan
+        run: |
+          ./devsecops ci-scan
+
+  build:
+    needs: security-scan
+    runs_on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@24cb90de07385b1a43a0f79e387e6e3e2a7c74cd
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifact
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs_on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - uses: actions/checkout@24cb90de07385b1a43a0f79e387e6e3e2a7c74cd
+        with:
+          persist-credentials: false
+
+      - name: Deploy
+        run: |
+          aws deploy --input ./build-artifact
+        env:
+          AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}

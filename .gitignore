@@ -1,0 +1,8 @@
+/target
+/**/*.rs.bak
+Cargo.lock
+*.log
+.env
+.vscode/
+.idea/
+.DS_Store
