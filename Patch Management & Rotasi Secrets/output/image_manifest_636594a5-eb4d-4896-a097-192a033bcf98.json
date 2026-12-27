@@ -1,0 +1,20 @@
+{
+  "id": "636594a5-eb4d-4896-a097-192a033bcf98",
+  "name": "golang",
+  "old_tag": "1.21-alpine",
+  "new_tag": "golang:1.23-alpine",
+  "digest": "sha256:69588b7335d0748372dfaf03ff25e8d642e8f2a88f5fdf974cfdf06f1c1776c4",
+  "vulns_fixed": 0,
+  "new_image": {
+    "id": "636594a5-eb4d-4896-a097-192a033bcf98",
+    "name": "golang",
+    "current_tag": "golang:1.23-alpine",
+    "latest_tag": "golang:1.23-alpine",
+    "registry": "docker.io/library",
+    "vulnerabilities": [],
+    "last_scanned": "2026-12-27T23:26:23.059831600Z",
+    "status": "Patched"
+  },
+  "patched_at": "2026-12-27T23:26:23.059970300Z",
+  "success": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "30792270-75ea-41d4-86e6-d05db1e5badc",
+  "name": "redis",
+  "old_tag": "6.2-alpine",
+  "new_tag": "redis:7.4-alpine",
+  "digest": "sha256:b14280b2ee57e3af83c4d71049840f54a6fb8cce31e8ce981d5c6b246ea0a7fe",
+  "vulns_fixed": 0,
+  "new_image": {
+    "id": "30792270-75ea-41d4-86e6-d05db1e5badc",
+    "name": "redis",
+    "current_tag": "redis:7.4-alpine",
+    "latest_tag": "redis:7.4-alpine",
+    "registry": "docker.io/library",
+    "vulnerabilities": [],
+    "last_scanned": "2026-12-27T23:26:23.059833900Z",
+    "status": "Patched"
+  },
+  "patched_at": "2026-12-27T23:26:23.059978400Z",
+  "success": true
+}

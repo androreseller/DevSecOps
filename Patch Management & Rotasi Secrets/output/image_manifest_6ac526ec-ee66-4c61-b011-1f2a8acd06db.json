@@ -1,0 +1,20 @@
+{
+  "id": "6ac526ec-ee66-4c61-b011-1f2a8acd06db",
+  "name": "python",
+  "old_tag": "3.10-slim",
+  "new_tag": "python:3.13-slim",
+  "digest": "sha256:7d3371aced499d4fcd74790773cc6c3c4cbce604d82a7dd4099c1557077698d7",
+  "vulns_fixed": 1,
+  "new_image": {
+    "id": "6ac526ec-ee66-4c61-b011-1f2a8acd06db",
+    "name": "python",
+    "current_tag": "python:3.13-slim",
+    "latest_tag": "python:3.13-slim",
+    "registry": "docker.io/library",
+    "vulnerabilities": [],
+    "last_scanned": "2026-12-27T23:26:23.059820500Z",
+    "status": "Patched"
+  },
+  "patched_at": "2026-12-27T23:26:23.059943800Z",
+  "success": true
+}

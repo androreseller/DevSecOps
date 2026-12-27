@@ -1,0 +1,133 @@
+[
+  {
+    "finding_id": "8d972a1a176a",
+    "finding_title": "Hardcoded API Key Detected",
+    "severity": "Critical",
+    "remediation_applied": "Remove hardcoded credential. Use environment variables or secret manager (Vault/KMS).",
+    "remediated_at": "2026-12-27T23:26:23.069081Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Code review passed for src/config/app_settings.ts",
+      "✅ SAST scanner shows no findings for '8d972a1a176a'"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "2c6373acc451",
+    "finding_title": "Base Image with Known CVEs",
+    "severity": "Critical",
+    "remediation_applied": "Update base image to node:22-alpine. Rebuild and redeploy.",
+    "remediated_at": "2026-12-27T23:26:23.069089Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Base image updated and rescanned",
+      "✅ No vulnerabilities in new image"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "6427b41ebe39",
+    "finding_title": "Outdated Dependency with Remote Code Execution",
+    "severity": "Critical",
+    "remediation_applied": "Update log4j-core to version 2.24.0 or later.",
+    "remediated_at": "2026-12-27T23:26:23.069095600Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Dependency pom.xml (log4j-core:2.14.1) updated",
+      "✅ Dependency scan passed"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "cf6137410ab8",
+    "finding_title": "S3 Bucket with Public Access",
+    "severity": "Critical",
+    "remediation_applied": "Disable public access. Enable S3 Block Public Access at account level.",
+    "remediated_at": "2026-12-27T23:26:23.069102Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Infrastructure scan passed",
+      "✅ Cloud security posture improved"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "139fef2333ec",
+    "finding_title": "Secrets Exposed in Git History",
+    "severity": "Critical",
+    "remediation_applied": "Rotate all compromised secrets immediately. Use git-filter-repo to remove secrets from history.",
+    "remediated_at": "2026-12-27T23:26:23.069118600Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Remediation steps completed",
+      "✅ Follow-up audit conducted"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "0c3a5025df62",
+    "finding_title": "SQL Injection Vulnerability",
+    "severity": "High",
+    "remediation_applied": "Use parameterized queries or an ORM. Implement input validation.",
+    "remediated_at": "2026-12-27T23:26:23.069125500Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Code review passed for src/services/user_service.py",
+      "✅ SAST scanner shows no findings for '0c3a5025df62'"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "c782af09d4bd",
+    "finding_title": "Unencrypted Database Connection String",
+    "severity": "High",
+    "remediation_applied": "Store credentials in Vault/KMS. Use environment variables for connection details.",
+    "remediated_at": "2026-12-27T23:26:23.069130600Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Code review passed for config/database.yml",
+      "✅ SAST scanner shows no findings for 'c782af09d4bd'"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "8c7cea442409",
+    "finding_title": "Missing Rate Limiting on Authentication Endpoint",
+    "severity": "High",
+    "remediation_applied": "Implement rate limiting (max 5 requests/minute per IP). Add CAPTCHA after 3 failed attempts.",
+    "remediated_at": "2026-12-27T23:26:23.069135400Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Fix implemented and deployed",
+      "✅ Security team verified fix",
+      "✅ Bug bounty platform updated"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "bfbf7dcd0c47",
+    "finding_title": "Deprecated TLS 1.0/1.1 Support",
+    "severity": "Medium",
+    "remediation_applied": "Disable TLS 1.0/1.1. Enforce TLS 1.2+ with modern cipher suites.",
+    "remediated_at": "2026-12-27T23:26:23.069140400Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Dependency config/nginx.conf updated",
+      "✅ Dependency scan passed"
+    ],
+    "success": true
+  },
+  {
+    "finding_id": "6f5927b3b409",
+    "finding_title": "Insufficient Input Validation",
+    "severity": "Medium",
+    "remediation_applied": "Add MIME type validation, file size limits, and server-side file type verification.",
+    "remediated_at": "2026-12-27T23:26:23.069146100Z",
+    "status": "Remediated",
+    "evidence": [
+      "✅ Code review passed for src/controllers/upload_controller.js",
+      "✅ SAST scanner shows no findings for '6f5927b3b409'"
+    ],
+    "success": true
+  }
+]

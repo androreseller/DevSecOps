@@ -1,0 +1,32 @@
+{
+  "run_id": "b8af6c7b-989d-41cd-b700-6cbdc92873fa",
+  "timestamp": "2026-12-27T23:26:23.058918900Z",
+  "base_image_results": {
+    "images_scanned": 8,
+    "images_updated": 8,
+    "vulnerabilities_found": 6,
+    "vulnerabilities_fixed": 6,
+    "status": "COMPLETED"
+  },
+  "secret_rotation_results": {
+    "secrets_rotated": 8,
+    "secrets_total": 8,
+    "expired_secrets": 0,
+    "rotation_success_rate": 100.0,
+    "status": "COMPLETED"
+  },
+  "remediation_results": {
+    "findings_total": 10,
+    "findings_remediated": 10,
+    "critical_count": 5,
+    "high_count": 3,
+    "status": "COMPLETED"
+  },
+  "overall_summary": {
+    "total_checks": 22,
+    "passed": 22,
+    "failed": 0,
+    "overall_status": "PASS",
+    "compliance_score": 100.0
+  }
+}

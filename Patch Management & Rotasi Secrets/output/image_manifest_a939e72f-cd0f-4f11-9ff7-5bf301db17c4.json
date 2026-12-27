@@ -1,0 +1,20 @@
+{
+  "id": "a939e72f-cd0f-4f11-9ff7-5bf301db17c4",
+  "name": "ubuntu",
+  "old_tag": "22.04",
+  "new_tag": "ubuntu:24.04",
+  "digest": "sha256:80046b687c3e96381a2723740b7f5ec1d8f95fa0de54d703252d5b265febc9ff",
+  "vulns_fixed": 1,
+  "new_image": {
+    "id": "a939e72f-cd0f-4f11-9ff7-5bf301db17c4",
+    "name": "ubuntu",
+    "current_tag": "ubuntu:24.04",
+    "latest_tag": "ubuntu:24.04",
+    "registry": "docker.io/library",
+    "vulnerabilities": [],
+    "last_scanned": "2026-12-27T23:26:23.059806100Z",
+    "status": "Patched"
+  },
+  "patched_at": "2026-12-27T23:26:23.059925200Z",
+  "success": true
+}

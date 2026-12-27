@@ -1,0 +1,21 @@
+[package]
+name = "devsecops-patchmanagement"
+version = "1.0.0"
+edition = "2021"
+description = "DevSecOps Patch Management & Rotasi Secrets Simulator"
+authors = ["Andro Reseller"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+uuid = { version = "1", features = ["v4"] }
+dirs = "5"
+rand = "0.8"
+
+[dev-dependencies]
+
+[[bin]]
+name = "devsecops_simulator"
+path = "src/main.rs"

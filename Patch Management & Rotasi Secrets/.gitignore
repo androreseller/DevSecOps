@@ -1,0 +1,8 @@
+/target
+/debug
+/release
+*.pdb
+*.dll
+*.exe
+.DS_Store
+Thumbs.db

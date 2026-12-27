@@ -1,0 +1,20 @@
+{
+  "id": "7e366390-3146-43c1-8422-f3d298a15895",
+  "name": "alpine",
+  "old_tag": "3.19",
+  "new_tag": "alpine:3.21",
+  "digest": "sha256:cb427dd3caf74e7b3253d77358cac15c60e64d608ff451feb39bbe4248b7f97a",
+  "vulns_fixed": 1,
+  "new_image": {
+    "id": "7e366390-3146-43c1-8422-f3d298a15895",
+    "name": "alpine",
+    "current_tag": "alpine:3.21",
+    "latest_tag": "alpine:3.21",
+    "registry": "docker.io/library",
+    "vulnerabilities": [],
+    "last_scanned": "2026-12-27T23:26:23.059800Z",
+    "status": "Patched"
+  },
+  "patched_at": "2026-12-27T23:26:23.059914700Z",
+  "success": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "00f4d143-9af5-4110-8edf-4697746f517b",
+  "name": "nginx",
+  "old_tag": "1.23-alpine",
+  "new_tag": "nginx:1.26-alpine",
+  "digest": "sha256:97762547bcc3d721c8cc0a39d6063eb335b65ad3fb33a997361aaaad04db31a9",
+  "vulns_fixed": 1,
+  "new_image": {
+    "id": "00f4d143-9af5-4110-8edf-4697746f517b",
+    "name": "nginx",
+    "current_tag": "nginx:1.26-alpine",
+    "latest_tag": "nginx:1.26-alpine",
+    "registry": "docker.io/library",
+    "vulnerabilities": [],
+    "last_scanned": "2026-12-27T23:26:23.059829100Z",
+    "status": "Patched"
+  },
+  "patched_at": "2026-12-27T23:26:23.059960400Z",
+  "success": true
+}

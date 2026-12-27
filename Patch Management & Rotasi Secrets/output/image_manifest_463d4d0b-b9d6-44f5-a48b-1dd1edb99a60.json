@@ -1,0 +1,20 @@
+{
+  "id": "463d4d0b-b9d6-44f5-a48b-1dd1edb99a60",
+  "name": "postgres",
+  "old_tag": "14-alpine",
+  "new_tag": "postgres:17-alpine",
+  "digest": "sha256:47f969cc88a78dcaa28e86cc60af6a8fc972d71a923a3ee271d9753b773fe361",
+  "vulns_fixed": 1,
+  "new_image": {
+    "id": "463d4d0b-b9d6-44f5-a48b-1dd1edb99a60",
+    "name": "postgres",
+    "current_tag": "postgres:17-alpine",
+    "latest_tag": "postgres:17-alpine",
+    "registry": "docker.io/library",
+    "vulnerabilities": [],
+    "last_scanned": "2026-12-27T23:26:23.059837200Z",
+    "status": "Patched"
+  },
+  "patched_at": "2026-12-27T23:26:23.059986300Z",
+  "success": true
+}
