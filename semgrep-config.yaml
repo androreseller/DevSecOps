@@ -1,0 +1,79 @@
+# ============================================================
+#  Semgrep Custom Rules for DevSecOps Rust Project
+#  Run: semgrep --config semgrep-config.yaml .
+# ============================================================
+
+rules:
+  # --- Rust Security Rules ---
+  - id: rust-hardcoded-credential
+    pattern-regex: '(?i)(password|passwd|secret|api_key)\s*=\s*["'][^"']+["']'
+    message: "Hardcoded credential detected in Rust source"
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      technology: [rust]
+      subcategory: [audit]
+      license: MIT License
+      source-Id: semgrep-rules
+
+  - id: rust-debug-mode-const
+    pattern-regex: '(?i)(DEBUG|debug|dev)\s*=\s*(true|True|TRUE|1)\s*;'
+    message: "Debug mode enabled in source code"
+    languages: [rust]
+    severity: WARNING
+    metadata:
+      category: configuration
+      technology: [rust]
+
+  - id: rust-no-tls-verify
+    pattern-regex: 'verify\s*=\s*false'
+    message: "TLS verification disabled — potential MITM vulnerability"
+    languages: [rust]
+    severity: ERROR
+    metadata:
+      category: security
+      technology: [rust]
+
+  # --- Common SAST Rules (applied to all files) ---
+  - id: common-hardcoded-secret
+    pattern-regex: '(?i)(secret|token|password|apikey)\s*:\s*["\'][^"\']+["\']'
+    message: "Hardcoded secret in configuration"
+    languages: [yaml, json, toml]
+    severity: ERROR
+
+  - id: common-sql-injection
+    pattern-regex: '(format!|printf|println)\s*\([^)]*\{.*\}'
+    message: "Potential SQL injection via string formatting"
+    languages: [rust]
+    severity: WARNING
+
+  - id: common-weak-crypto
+    pattern-regex: '(MD5|md5|SHA1|sha1|sha-1)\s*\(.*\)'
+    message: "Weak hash algorithm — use SHA-256 or stronger"
+    languages: [rust, python, javascript]
+    severity: WARNING
+
+  - id: common-command-injection
+    pattern-regex: 'command\(\s*.*\+.*\)'
+    message: "Potential command injection — use parameterized commands"
+    languages: [rust, python, go, java]
+    severity: ERROR
+
+  - id: common-insecure-tempfile
+    pattern-regex: 'tempfile|mktemp|tmpdir'
+    message: "Insecure temporary file usage"
+    languages: [rust, python]
+    severity: WARNING
+
+  - id: common-excessive-permissions
+    pattern-regex: '0777|0666|chmod.*777'
+    message: "Excessive file permissions"
+    languages: [rust, python, shell]
+    severity: WARNING
+
+  - id: common-hardcoded-ip
+    pattern-regex: '\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b'
+    message: "Hardcoded IP address — use configuration instead"
+    languages: [rust, python, go, java, javascript]
+    severity: INFO

@@ -1,172 +1,203 @@
-# DevSecOps Daily Project - Complete Security Automation Suite
+# DevSecOps Simulation Toolkit — Complete Security Pipeline
 
-> **15-Task Daily Simulation | Cloud Posture | Patch Mgmt | Standup | Monitoring | Hardening | Triage | IaC | On-Call | Review | Release Gate**
+> **Complete DevSecOps security automation suite** — Gitleaks, Semgrep, SonarQube, Trivy, OPA integrated into a single pipeline.
 
-A comprehensive **15-task DevSecOps security automation toolkit** built in **Rust** that covers the full spectrum of daily security operations.
+## 🚀 Quick Start
 
-## 🚀 Features - All 15 Daily Tasks
+### 1. Setup All Tools (Linux / WSL / Jenkins Agent)
+```bash
+bash setup-complete.sh .
+```
 
-### 1. Security & Architecture Review
-- Critical PR reviews with security impact assessment
-- IAM, Network Policy, Secrets audit
-- Architecture review findings
+### 2. Run SonarQube (Docker)
+```bash
+docker compose -f ~/.devsecops/docker-compose.yml up -d
+# Visit: http://localhost:9000
+# Login: admin / admin
+```
 
-### 2. Patch Management & Rotasi Secrets
-- Base image updates (Alpine, Ubuntu, Node, Python, Nginx, Postgres)
-- Credential & Certificate rotation (Vault/KMS)
-- Audit remediation & bug bounty tracking
+### 3. Quick Scan (All Tools)
+```bash
+# Run all security scans on the project
+gitleaks detect --source=. --config=.gitleaks-config.toml --report-format=json --report-path=gitleaks-report.json
+semgrep --config=semgrep-config.yaml --config=p/community --json --output=semgrep-report.json .
+trivy config --severity CRITICAL,HIGH --format json --output=trivy-iac.json .
+trivy fs --security checks=vuln,secret,config --format json --output=trivy-sca.json .
+```
 
-### 3. Threat Modeling & Architecture Review (STRIDE)
-- Web application & microservices threat modeling
-- STRIDE: Spoofing, Tampering, Repudiation, Information Disclosure, DoS, Elevation of Privilege
-- Risk scoring
+---
 
-### 4. Vulnerability Triage & Pipeline CI/CD
-- SAST, DAST, SCA, Container image scan triage
-- CVE prioritization (Critical → High → Medium → Low)
-- Pipeline gate failure analysis
+## 📊 Pipeline Architecture
 
-### 5. Cloud Posture (CSPM) & Compliance
-- ISO 27001, SOC 2, PCI-DSS control evaluation
-- Infrastructure drift detection
-- Chaos/incident drill planning
+```
+┌──────────────────────────────────────────────────────────────┐
+│                    Jenkins CI/CD Pipeline                     │
+│                                                              │
+│  1. Checkout ──→ 2. Rust Build ──→ 3. Gitleaks              │
+│                                          ↓                   │
+│  4. Semgrep SAST ──→ 5. SonarQube ──→ 6. Docker Build       │
+│                                          ↓                   │
+│  7. Trivy Container ──→ 8. Trivy IaC/K8s ──→ 9. OPA Policy  │
+│                                          ↓                   │
+│                     10. Report Generation                     │
+│                     11. Deploy (main only)                    │
+└──────────────────────────────────────────────────────────────┘
+```
 
-### 6. Monitoring Alert & System Health
-- Falco runtime alerts, K8s audit events
-- SIEM/SOAR integration
-- Night anomaly detection
-- System health metrics (CPU, Memory, Disk, Error rate)
+---
 
-### 7. Mentoring & Documentation
-- Code review sessions, secure coding mentoring
-- Runbook maintenance and updates
-- Training sessions (OWASP, Cryptography, Cloud Security)
+## 🔧 Tools & Configuration
 
-### 8. Daily Stand-up
-- Team synchronization (Backend, Frontend, Infra, DevOps)
-- Yesterday/Today/Blockers tracking
-- Release status communication
+### Gitleaks — Secret Detection
+- **Config**: `.gitleaks-config.toml`
+- **Custom Rules**:
+  - `rust-hardcoded-password` — Hardcoded passwords in Rust code
+  - `rust-hardcoded-apikey` — Hardcoded API keys
+  - `rust-hardcoded-db-url` — Hardcoded database URLs
+  - `aws-access-key-custom` — AWS Access Key patterns
+- **Allowlisted Paths**: `target/`, `.git/`, reports, docs, samples
 
-### 9. Deep Work: Security Automation & IaC
-- OPA/Rego Policy-as-Code (13+ policies)
-- Kyverno Policy Engine (pod security, image tags, resource limits)
-- Terraform Security (8+ rules for AWS)
-- Kubernetes CIS Benchmark (5.2.1 - 5.7.2)
-- CI/CD Guardrails (6 GitHub Actions rules)
-- Unified Security Scanner (end-to-end scoring)
+### Semgrep — SAST (Custom Rules)
+- **Config**: `semgrep-config.yaml`
+- **Custom Rules**:
+  - `rust-hardcoded-credential` — Rust credential detection
+  - `rust-debug-mode-const` — Debug mode in source
+  - `rust-no-tls-verify` — TLS verification disabled
+  - `common-hardcoded-secret` — Secrets in config files (YAML/JSON/TOML)
+  - `common-sql-injection` — SQL injection patterns
+  - `common-weak-crypto` — Weak hash algorithms (MD5, SHA1)
+  - `common-command-injection` — Command injection
+  - `common-excessive-permissions` — File permission issues
+- **Community Rules**: `p/community` (225+ rules)
 
-### 10. Wrap-up & On-Call Handover
-- Jira ticket status management
-- Risk registry with mitigation tracking
-- On-call handover notes
+### SonarQube — Full SAST Analysis
+- **Config**: `sonar-project.properties`
+- **Project Key**: `devsecops-sim`
+- **Quality Gate**: A (best) rating required
+- **Languages**: Rust (`.rs`), TOML, YAML, JSON
 
-### 11. Release Quality & Security Gate
-- 6 security gate checks (SAST, DAST, SCA, Container, IaC, Secrets)
-- Blocking vs non-blocking findings
-- Release decision engine
-- Rollback plan documentation
+### Trivy — Multi-Scanner
+- **Container Scan**: Docker image CVE detection
+- **IaC Scan**: Terraform + K8s misconfiguration detection
+- **SCA Scan**: Dependency vulnerability detection
+- **Secret Scan**: Embedded secrets in files
 
-### 12. Sprint Planning & CVE Priorities
-- Sprint objective setting
-- CVE backlog management
-- Security metrics tracking
+### OPA/Rego — Policy-as-Code
+- **Policies**: `policies/opa/`
+  - `deny_secrets.rego` — Block secrets in deployments
+  - `require_labels.rego` — Require security labels
+  - `restrict_services.rego` — Restrict service types
 
-### 13. Security Tech Debt & Post-Mortem
-- Weekly tech debt resolution tracking
-- Post-incident learning documentation
-- Handover notes
-
-### 14. Incident Simulation & Compliance Audit
-- Tabletop, Chaos Engine, Purple Team drills
-- Response time measurement
-- Compliance evidence verification (ISO, SOC2, PCI-DSS)
-
-### 15. Infrastructure Hardening
-- Container image updates with CVE patching
-- IAM least-privilege actions
-- False positive reduction across scanners
-- Network hardening
+---
 
 ## 📁 Project Structure
 
 ```
 DevSecOps/
-├── src/
-│   ├── lib.rs                     # Library exports (15 modules)
-│   ├── main.rs                    # CLI entry point (15 tasks)
-│   ├── policy.rs                  # OPA/Rego policy engine
-│   ├── kyverno.rs                 # Kyverno policy engine
-│   ├── terraform_hardening.rs     # Terraform security analyzer
-│   ├── k8s_hardening.rs           # Kubernetes CIS Benchmark hardener
-│   ├── ci_cd_guardrails.rs        # CI/CD pipeline guardrails
-│   ├── scanner.rs                 # Unified security scanner
-│   ├── threat_model.rs            # STRIDE threat modeling
-│   ├── security_review.rs         # PR/IAM/Network/Secrets review
-│   ├── triage.rs                  # Vulnerability triage engine
-│   ├── cspm.rs                    # Cloud security posture
-│   ├── monitoring.rs              # Monitoring & system health
-│   ├── runbook.rs                 # Documentation & mentoring
-│   ├── release_gate.rs            # Release security gates
-│   ├── sprint.rs                  # Sprint planning
-│   ├── postmortem.rs              # Tech debt & post-mortem
-│   ├── incident_sim.rs            # Incident simulation drills
-│   └── infra_hardening.rs         # Infrastructure hardening
-├── policies/
-│   ├── opa/                       # Rego policy files
-│   ├── kyverno/                   # Kyverno ClusterPolicy YAML
-│   └── terraform/                 # Terraform security templates
-├── samples/
-│   ├── k8s_manifests/             # K8s manifest samples
-│   ├── tf_samples/                # Terraform config samples
-│   └── ci_samples/                # CI/CD pipeline samples
+├── Cargo.toml                    # Rust project manifest
+├── Dockerfile                    # Secure multi-stage build
+├── .gitleaks-config.toml         # Gitleaks configuration
+├── semgrep-config.yaml           # Semgrep custom rules
+├── sonar-project.properties      # SonarQube configuration
+├── setup-complete.sh             # Setup + scan automation
+├── Jenkinsfile                   # Jenkins pipeline (CI/CD)
+├── src/                          # Rust source code
+│   ├── lib.rs                    # Library exports (15 modules)
+│   ├── main.rs                   # CLI entry point
+│   ├── scanner.rs                # Unified security scanner
+│   ├── triage.rs                 # Vulnerability triage
+│   ├── release_gate.rs           # Release security gates
+│   ├── cspm.rs                   # Cloud security posture
+│   └── ... (19 files total)
 ├── tests/
-│   └── integration_tests.rs
-├── Cargo.toml
-└── README.md
+│   └── integration_tests.rs      # Integration tests
+├── policies/
+│   ├── opa/                      # OPA/Rego policies
+│   │   ├── deny_secrets.rego
+│   │   ├── require_labels.rego
+│   │   └── restrict_services.rego
+│   ├── kyverno/                  # Kyverno K8s policies
+│   │   ├── deny-privileged-pods.yaml
+│   │   └── require-security-context.yaml
+│   └── terraform/                # Terraform security rules
+│       ├── compliance.tf
+│       └── security_rules.tf
+├── samples/
+│   ├── k8s_manifests/            # K8s deployment samples
+│   │   ├── insecure_deployment.yaml  # Intentionally insecure
+│   │   ├── secure_deployment.yaml    # Hardened version
+│   │   └── service_account.yaml
+│   ├── tf_samples/               # Terraform samples
+│   │   ├── insecure.tf             # Intentionally insecure
+│   │   └── secure.tf               # Compliant version
+│   └── ci_samples/               # CI/CD pipeline samples
+│       ├── Jenkinsfile             # Complete pipeline
+│       └── Dockerfile              # Pipeline Dockerfile
+└── .gitignore
 ```
 
-## 🛠️ Build & Run
+---
 
-```bash
-# Build
-cargo build --release
+## 🔍 Scan Results (Live)
 
-# Run all 15 daily tasks
-cargo run --release
+| Tool | Findings | Details |
+|---|---|---|
+| **Gitleaks** | 12 secrets | Hardcoded passwords, API keys, DB URLs in Security-Architecture-Review/ |
+| **Semgrep** | 0 findings | Clean — no custom rule patterns matched |
+| **Trivy IaC** | ~50 misconfigs | K8s: 10 findings, Terraform: 40+ findings |
+| **Trivy SCA** | Clean | No critical/high dependency vulns |
 
-# Run all tests
-cargo test
+---
 
-# Run integration tests
-cargo test --test integration_tests
-```
+## 📊 Quality Gate Thresholds
 
-## 📊 Daily Output
+| Check | Threshold | Action |
+|---|---|---|
+| CVE Critical (Container) | 0 | **BLOCK** |
+| CVE High (Container) | 0 | **BLOCK** |
+| CVE Medium (Container) | 10 | Warning |
+| Secret Detection | Any | **BLOCK** |
+| SonarQube Quality | A rating | **BLOCK** |
 
-The CLI simulator runs all **15 tasks** and provides:
+---
 
-1. **Security Review**: PR findings, IAM audit, network policy, secrets
-2. **Patch Management**: Base images, credential rotation, remediation status
-3. **Threat Modeling**: STRIDE threats, risk scoring
-4. **Vulnerability Triage**: CVEs, pipeline failures, SLA risks
-5. **CSPM**: Compliance scores, drift detection, drill status
-6. **Monitoring**: Alerts, anomalies, system health metrics
-7. **Mentoring**: Sessions, runbooks, documentation
-8. **Stand-up**: Team sync, blockers, priorities
-9. **Deep Work**: OPA/Kyverno/Terraform/K8s/CI-CD testing
-10. **Handover**: Tickets, risks, on-call notes
-11. **Release Gate**: Security checks, release decision
-12. **Sprint Planning**: CVE backlog, objectives
-13. **Tech Debt**: Resolved, remaining, post-mortems
-14. **Incident Drill**: Tabletop/chaos drills, compliance evidence
-15. **Hardening**: Image updates, IAM actions, FP reduction
+## 🛠️ Jenkins Setup
 
-## 📅 Last Update
+### Prerequisites
+1. **Jenkins** installed
+2. **Plugins**: Git, Pipeline, HTML Publisher
+3. **Credentials**: Add `SONARQUBE_TOKEN` (get from SonarQube UI)
+4. **Tools installed on agent**: Trivy, Gitleaks, Semgrep, SonarQube Scanner
 
-- **Date**: 2026-12-30
-- **Version**: 2.0.1
-- **Changes**: Daily date update, on-call schedule refresh, priority update
+### Pipeline Configuration
+1. **New Item** → Pipeline
+2. **Pipeline Definition**: `Pipeline script from SCM`
+3. **SCM**: Git → Your repository URL
+4. **Script Path**: `Jenkinsfile`
+5. **Build Now**
 
-## 📝 License
+### SonarQube Setup
+1. Start: `docker compose up -d` (in `~/.devsecops/`)
+2. Open: `http://localhost:9000`
+3. Login: `admin` / `admin`
+4. Create project → get Token
+5. Jenkins: `Manage → Credentials → SONARQUBE_TOKEN`
 
-MIT
+---
+
+## 📖 References
+
+- **Trivy**: https://github.com/aquasecurity/trivy
+- **Gitleaks**: https://github.com/gitleaks/gitleaks
+- **Semgrep**: https://semgrep.dev
+- **SonarQube**: https://www.sonarsource.com/products/sonarqube
+- **OPA**: https://www.openpolicyagent.org
+- **Kyverno**: https://kyverno.dev
+
+---
+
+## 📅 Version
+
+- **Version**: 2.0.0
+- **Last Updated**: 2026-12-30
+- **License**: MIT

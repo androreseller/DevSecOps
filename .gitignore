@@ -1,8 +1,47 @@
-/target
-/**/*.rs.bak
+# === Rust/Cargo ===
+target/
 Cargo.lock
-*.log
-.env
-.vscode/
+*.pdb
+*.dll
+*.exe
+*.so
+*.dylib
+*.crate
+
+# === SonarQube ===
+sonar-*/
+*.sonarqube/
+.out/
+
+# === Security Reports ===
+*-report.json
+sonar-*.log
+zap-*.html
+
+# === Docker ===
+*.dockerignore
+.docker/
+
+# === IDE ===
 .idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# === OS ===
 .DS_Store
+Thumbs.db
+*.tmp
+
+# === Environment ===
+.env
+.env.local
+.env.*.local
+
+# === Test Artifacts ===
+coverage/
+codecov/
+criterion/

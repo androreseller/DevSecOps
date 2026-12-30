@@ -1,0 +1,85 @@
+# ============================================================
+#  .gitleaks-config.toml
+#  DevSecOps Project — Secret Detection Rules
+# ============================================================
+
+title = "DevSecOps Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+# --- Custom Rules for DevSecOps ---
+
+# Hardcoded credentials in Rust source
+[[rules]]
+id = "rust-hardcoded-password"
+description = "Hardcoded password in Rust code"
+regex = '''(?i)(password|passwd|pwd|secret)\s*=\s*["'][^"']+["']'''
+keywords = [
+    "password",
+    "passwd",
+    "pwd",
+    "secret",
+]
+
+# Hardcoded API keys in Rust source
+[[rules]]
+id = "rust-hardcoded-apikey"
+description = "Hardcoded API key in Rust code"
+regex = '''(?i)(api[_-]?key|apikey)\s*=\s*["'][A-Za-z0-9]{16,}["']'''
+keywords = [
+    "api_key",
+    "apikey",
+]
+
+# Hardcoded database URLs
+[[rules]]
+id = "rust-hardcoded-db-url"
+description = "Hardcoded database connection string"
+regex = '''(?i)(database|db)[_-]?(url|connection|uri|endpoint)\s*=\s*["'][^"']+["']'''
+keywords = [
+    "database_url",
+    "db_connection",
+]
+
+# AWS Access Keys (already covered by default rules, but adding for clarity)
+[[rules]]
+id = "aws-access-key-custom"
+description = "AWS Access Key ID"
+regex = '''AKIA[0-9A-Z]{16}'''
+keywords = [
+    "AKIA",
+]
+
+# --- Allowlist — Paths to skip scanning ---
+[allowlist]
+description = "Paths and files excluded from scanning"
+paths = [
+    # Generated/build files
+    '''target/''',
+    '''\.git/''',
+    '''node_modules/''',
+    '''vendor/''',
+    # Report files
+    '''gitleaks-report\.json''',
+    '''sonar-.*\.json''',
+    '''trivy-.*\.json''',
+    '''devsecops-report\.html''',
+    '''semgrep-report\.json''',
+    # Documentation
+    '''\.md$''',
+    '''LICENSE''',
+    # Config files that are intentionally empty/template
+    '''\.env\.example$''',
+    '''sample.*\.tf$''',
+]
+
+# --- Allowlist — Regex patterns to skip ---
+[[allowlist.regexTargets]]
+description = "Skip false positive patterns"
+regex = [
+    '''test_.*''',
+    '''dummy.*''',
+    '''fake.*''',
+    '''mock.*''',
+]
