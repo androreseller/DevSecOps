@@ -25,7 +25,7 @@ use colored::Colorize;
 fn main() {
     println!("\n{}", "╔══════════════════════════════════════════════════════════════════╗".cyan());
     println!("║        DEVSECOPS DAILY SIMULATION — FULL 15-TASK REPORT         ║".cyan());
-    println!("║                   December 29, 2026 — Daily Report               ║".cyan());
+    println!("║                   December 30, 2026 — Daily Report               ║".cyan());
     println!("╚══════════════════════════════════════════════════════════════════╝\n".cyan());
 
     // ================================================================
@@ -418,7 +418,7 @@ fn task8_standup() {
     println!("  TASK 8: DAILY STAND-UP — Team Synchronization");
     println!("{}", "━".repeat(70).yellow());
 
-    println!("\n  📅 Date: 2026-12-29 | Shift: Morning Stand-up\n");
+    println!("\n  📅 Date: 2026-12-30 | Shift: Morning Stand-up\n");
     println!("  👥 Attendees: Jane (Backend), Alex (Frontend), Sarah (Infra), Mike (DevOps), Security Lead");
 
     println!("\n  🗣️  Stand-up Notes:");
@@ -596,7 +596,7 @@ fn task10_handover() {
     println!("    🟡 MEDIUM — CVE-2026-7890 (PyYAML) — Not started, due Jan 5");
 
     println!("\n  🔄 On-Call Schedule:");
-    println!("    Dec 30: Alex | Dec 31: Sarah | Jan 1: Jane (holiday) | Jan 2: Mike");
+    println!("    Dec 31: Sarah | Jan 1: Jane (holiday) | Jan 2: Mike | Jan 3: Alex");
 }
 
 // ================================================================
@@ -876,6 +876,7 @@ fn overall_summary() {
     println!("    3. Resolve INC-4521 (RCE investigation)");
     println!("    4. Deploy Kyverno policies to production");
     println!("    5. Finish Falco FP tuning (target: <20%)");
+    println!("    6. Complete sprint 56 planning by end of day");
 
     println!("\n");
 }
